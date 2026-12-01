@@ -514,20 +514,39 @@
   <div class="backup-bar">
     <button class="btn-outline" onclick="exportData()">⬇️ تصدير نسخة احتياطية</button>
     <button class="btn-outline" onclick="document.getElementById('importFile').click()">⬆️ استيراد نسخة احتياطية</button>
+    <button class="btn-outline" onclick="resetDefaultMaterials()">🔄 استعادة الخامات الكاملة</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
   </div>
 </div>
 
 <script>
-const STORAGE_KEY = "alhabaieb_cost_system_v1";
+const STORAGE_KEY = "alhabaieb_cost_system_v2";
+
+const DEFAULT_MATERIALS = [
+  { id: 1, name: "لحمة ضاني بلدي", unit: "كيلو", price: 650, qty: 10, waste: 15 },
+  { id: 2, name: "لحمة بتلو / كفتة", unit: "كيلو", price: 520, qty: 12, waste: 10 },
+  { id: 3, name: "كباب / ريش ضاني", unit: "كيلو", price: 680, qty: 8, waste: 15 },
+  { id: 4, name: "فراخ بلدي / شيش", unit: "كيلو", price: 165, qty: 20, waste: 18 },
+  { id: 5, name: "كبدة / طحال", unit: "كيلو", price: 240, qty: 6, waste: 10 },
+  { id: 6, name: "فلفل", unit: "كيلو", price: 30, qty: 10, waste: 10 },
+  { id: 7, name: "طماطم", unit: "كيلو", price: 25, qty: 15, waste: 8 },
+  { id: 8, name: "خيار", unit: "كيلو", price: 25, qty: 10, waste: 5 },
+  { id: 9, name: "بصل", unit: "كيلو", price: 20, qty: 15, waste: 10 },
+  { id: 10, name: "بقدونس / كزبرة / خضرة", unit: "كيلو", price: 20, qty: 5, waste: 15 },
+  { id: 11, name: "طحينة / ليمون / خل", unit: "كيلو", price: 140, qty: 5, waste: 0 },
+  { id: 12, name: "عيش بلدي / شامي", unit: "قطعة / فرد", price: 2.5, qty: 200, waste: 0 },
+  { id: 13, name: "بطاطس بوم فريت", unit: "كيلو", price: 85, qty: 20, waste: 10 },
+  { id: 14, name: "أرز بسمتي", unit: "كيلو", price: 75, qty: 25, waste: 0 },
+  { id: 15, name: "مكرونة / طواجن", unit: "كيلو", price: 35, qty: 15, waste: 0 },
+  { id: 16, name: "فحم شوي", unit: "كيلو", price: 35, qty: 30, waste: 5 },
+  { id: 17, name: "زيت / سمن", unit: "كيلو", price: 95, qty: 10, waste: 0 },
+  { id: 18, name: "علب فويل / بلاستيك", unit: "علبة / كرتونة", price: 3, qty: 300, waste: 2 },
+  { id: 19, name: "أكياس تغليف", unit: "قطعة / فرد", price: 1, qty: 500, waste: 2 },
+  { id: 20, name: "مناديل / أطباق ورقية", unit: "علبة / كرتونة", price: 2, qty: 400, waste: 0 }
+];
 
 let state = {
-  materials: [
-    { id: 1, name: "لحمة ضاني بلدي", unit: "كيلو", price: 650, qty: 10, waste: 15 },
-    { id: 2, name: "لحمة بتلو / كفتة", unit: "كيلو", price: 520, qty: 12, waste: 10 },
-    { id: 3, name: "فراخ بلدي / شيش", unit: "كيلو", price: 165, qty: 20, waste: 18 },
-    { id: 4, name: "أرز بسمتي", unit: "كيلو", price: 75, qty: 25, waste: 0 }
-  ],
+  materials: DEFAULT_MATERIALS.map(m => ({ ...m })),
   recipes: [],
   purchases: [],
   expenses: []
@@ -539,6 +558,9 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       state = { ...state, ...parsed };
+      if (!Array.isArray(state.materials) || state.materials.length === 0) {
+        state.materials = DEFAULT_MATERIALS.map(m => ({ ...m }));
+      }
     }
   } catch (e) {}
 }
@@ -546,6 +568,18 @@ function loadState() {
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   renderAll();
+}
+
+function resetDefaultMaterials() {
+  if (!confirm("هل تريد استعادة قائمة الخامات الكاملة الافتراضية؟")) return;
+  const existingNames = new Set(state.materials.map(m => m.name.trim()));
+  DEFAULT_MATERIALS.forEach((m, idx) => {
+    if (!existingNames.has(m.name.trim())) {
+      state.materials.push({ ...m, id: Date.now() + idx });
+    }
+  });
+  saveState();
+  refreshRecipeSelects();
 }
 
 function netUnitCost(m) {
@@ -583,11 +617,27 @@ function addMaterial() {
   document.getElementById("matQty").value = "";
   document.getElementById("matWaste").value = "0";
   saveState();
+  refreshRecipeSelects();
 }
 
 function deleteMaterial(id) {
   state.materials = state.materials.filter(m => m.id !== id);
   saveState();
+  refreshRecipeSelects();
+}
+
+function refreshRecipeSelects() {
+  const opts = state.materials.map(m =>
+    `<option value="${m.id}">${m.name} (صافي ${netUnitCost(m).toFixed(2)} ج.م/${m.unit})</option>`
+  ).join("");
+  document.querySelectorAll(".ing-mat").forEach(sel => {
+    const prevVal = sel.value;
+    sel.innerHTML = opts || '<option value="">أضف خامة أولاً</option>';
+    if (prevVal && state.materials.some(m => String(m.id) === String(prevVal))) {
+      sel.value = prevVal;
+    }
+  });
+  calcRecipePreview();
 }
 
 function addRecipeIngRow() {
@@ -684,6 +734,7 @@ function addPurchase() {
   document.getElementById("purQty").value = "";
   document.getElementById("purAmount").value = "";
   saveState();
+  refreshRecipeSelects();
 }
 
 function deletePurchase(id) {
@@ -733,6 +784,7 @@ function importData(ev) {
       const imported = JSON.parse(e.target.result);
       state = { ...state, ...imported };
       saveState();
+      refreshRecipeSelects();
       alert("تم استيراد النسخة الاحتياطية بنجاح");
     } catch (err) {
       alert("ملف النسخة الاحتياطية غير صالح");
@@ -742,7 +794,6 @@ function importData(ev) {
 }
 
 function renderAll() {
-  // الخامات
   document.getElementById("materialsBody").innerHTML = state.materials.map(m => {
     const net = netUnitCost(m);
     const val = net * Number(m.qty || 0);
@@ -759,12 +810,10 @@ function renderAll() {
     `;
   }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا توجد خامات مسجلة</td></tr>`;
 
-  // قائمة الخامات في المشتريات
   document.getElementById("purMatSelect").innerHTML = state.materials.map(m =>
     `<option value="${m.id}">${m.name} (${m.unit})</option>`
   ).join("");
 
-  // الأصناف والتكلفة
   document.getElementById("recipesBody").innerHTML = state.recipes.map(r => {
     const cls = r.margin >= 35 ? "pill-good" : (r.margin >= 15 ? "pill-warn" : "pill-bad");
     return `
@@ -780,7 +829,6 @@ function renderAll() {
     `;
   }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لم يتم حفظ أصناف بعد</td></tr>`;
 
-  // المشتريات
   document.getElementById("purchasesBody").innerHTML = state.purchases.map(p => `
     <tr>
       <td>${p.date}</td>
@@ -792,7 +840,6 @@ function renderAll() {
     </tr>
   `).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد مشتريات مسجلة</td></tr>`;
 
-  // المصاريف
   document.getElementById("expensesBody").innerHTML = state.expenses.map(e => `
     <tr>
       <td>${e.date}</td>
@@ -803,7 +850,6 @@ function renderAll() {
     </tr>
   `).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);">لا توجد مصاريف مسجلة</td></tr>`;
 
-  // المؤشرات العلوية
   const stockTotal = state.materials.reduce((sum, m) => sum + netUnitCost(m) * Number(m.qty || 0), 0);
   const purTotal = state.purchases.reduce((sum, p) => sum + Number(p.amount || 0), 0);
   const expTotal = state.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
