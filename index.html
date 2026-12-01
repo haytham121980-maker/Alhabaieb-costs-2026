@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التحكم في التكاليف - مطعم الحبايب</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f5cf53;
+    --gold-dark: #b88614;
+    --red: #8b0000;
+    --red-bright: #c41e3a;
+    --glass: rgba(24, 9, 9, 0.85);
+    --border: rgba(212, 175, 55, 0.35);
+    --muted: #e5d6c3;
+    --green: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Cairo', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #0e0606;
+    color: #fff;
+    min-height: 100vh;
+    padding-bottom: 60px;
+    background-image: linear-gradient(180deg, rgba(14, 6, 6, 0.78), rgba(14, 6, 6, 0.94)),
+                      url('https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=80');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  }
+
+  .header {
+    padding: 24px 16px 18px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(28, 7, 7, 0.92), rgba(16, 4, 4, 0.96));
+    border-bottom: 1.5px solid var(--border);
+  }
+
+  .hero-name {
+    font-family: 'Aref Ruqaa', 'Amiri', serif;
+    font-size: 46px;
+    line-height: 1.15;
+    background: linear-gradient(115deg, #9c6b0b, #f5cf53, #fff7cc, #d9a526);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .sub-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--gold);
+    margin-top: 4px;
+  }
+
+  .sub-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 16px auto 0;
+    padding: 0 14px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 13px;
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--gold);
+    margin-top: 4px;
+  }
+
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .nav-tabs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .nav-btn {
+    padding: 10px 8px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .nav-btn.active {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #140800;
+    border-color: var(--gold);
+  }
+
+  .panel {
+    display: none;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    backdrop-filter: blur(10px);
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  .panel-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 12px;
+    padding-right: 10px;
+    border-right: 4px solid var(--red-bright);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--gold);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  .field input, .field select {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: #260d0d;
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .btn-gold {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #140800;
+    font-size: 13.5px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .btn-red {
+    padding: 6px 11px;
+    border: none;
+    border-radius: 9px;
+    background: var(--red-bright);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-outline {
+    padding: 8px 13px;
+    border-radius: 11px;
+    border: 1px solid var(--gold);
+    background: rgba(245, 207, 83, 0.1);
+    color: var(--gold);
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin-top: 14px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    padding: 10px 8px;
+    text-align: right;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+  }
+
+  th {
+    color: var(--gold);
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .pill-good {
+    color: var(--green);
+    font-weight: 800;
+  }
+
+  .pill-warn {
+    color: var(--warn);
+    font-weight: 800;
+  }
+
+  .pill-bad {
+    color: var(--danger);
+    font-weight: 800;
+  }
+
+  .ing-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .summary-box {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin: 12px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .backup-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="hero-name">الحبايب</div>
+  <div class="sub-title">برنامج التحكم في التكاليف والأرباح</div>
+  <div class="sub-desc">متابعة الخامات ونسب الهالك • تكلفة الأصناف والأوزان • مصاريف الفروع</div>
+</header>
+
+<div class="container">
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">قيمة مخزون الخامات الحالية</div>
+      <div class="kpi-val" id="kpiStock">0 ج.م</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">إجمالي المشتريات المسجلة</div>
+      <div class="kpi-val" id="kpiPurchases">0 ج.م</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">المصاريف التشغيلية</div>
+      <div class="kpi-val" id="kpiExpenses">0 ج.م</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">متوسط هامش ربح الأصناف</div>
+      <div class="kpi-val" id="kpiMargin">0%</div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-btn active" id="tab-materials" onclick="switchTab('materials')">🥩 الخامات والهالك</button>
+    <button class="nav-btn" id="tab-recipes" onclick="switchTab('recipes')">🍖 تكلفة الأصناف</button>
+    <button class="nav-btn" id="tab-purchases" onclick="switchTab('purchases')">🧾 المشتريات</button>
+    <button class="nav-btn" id="tab-expenses" onclick="switchTab('expenses')">📉 المصاريف</button>
+  </div>
+
+  <!-- تبويب الخامات والهالك -->
+  <section class="panel active" id="panel-materials">
+    <div class="panel-title">إضافة خامة وحساب تكلفة الصافي بعد الهالك</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>اسم الخامة</label>
+        <input type="text" id="matName" placeholder="مثال: لحمة ضاني بلدي">
+      </div>
+      <div class="field">
+        <label>الوحدة</label>
+        <select id="matUnit">
+          <option value="كيلو">كيلو</option>
+          <option value="جرام">جرام</option>
+          <option value="قطعة / فرد">قطعة / فرد</option>
+          <option value="علبة / كرتونة">علبة / كرتونة</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>سعر الشراء للوحدة (ج.م)</label>
+        <input type="number" id="matPrice" step="0.01" placeholder="0">
+      </div>
+      <div class="field">
+        <label>الكمية المتاحة بالمخزن</label>
+        <input type="number" id="matQty" step="0.01" placeholder="0">
+      </div>
+      <div class="field">
+        <label>نسبة الهالك / الفاقد (%)</label>
+        <input type="number" id="matWaste" step="0.1" value="0" placeholder="مثال: 15">
+      </div>
+    </div>
+    <button class="btn-gold" onclick="addMaterial()">+ حفظ الخامة</button>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الخامة</th>
+            <th>سعر الوحدة</th>
+            <th>هالك %</th>
+            <th>تكلفة الصافي</th>
+            <th>المخزون</th>
+            <th>قيمة المخزون</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="materialsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- تبويب تكلفة الأصناف والأوزان -->
+  <section class="panel" id="panel-recipes">
+    <div class="panel-title">حاسبة تكلفة الصنف / الوزن ومقارنتها بسعر البيع</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>اسم الصنف</label>
+        <input type="text" id="recName" placeholder="مثال: لحمة وكفتة ضاني">
+      </div>
+      <div class="field">
+        <label>الوزن / الحجم</label>
+        <select id="recSize">
+          <option value="كيلو">كيلو</option>
+          <option value="نصف كيلو">نصف كيلو</option>
+          <option value="تلت كيلو">تلت كيلو</option>
+          <option value="ربع كيلو">ربع كيلو</option>
+          <option value="طبق / وجبة">طبق / وجبة</option>
+          <option value="صينية">صينية</option>
+          <option value="سندوتش">سندوتش</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>سعر البيع في المينيو (ج.م)</label>
+        <input type="number" id="recSellPrice" step="0.01" placeholder="0" oninput="calcRecipePreview()">
+      </div>
+      <div class="field">
+        <label>تغليف وخدمات إضافية للصنف (ج.م)</label>
+        <input type="number" id="recExtraCost" step="0.01" value="0" oninput="calcRecipePreview()">
+      </div>
+    </div>
+
+    <div style="font-size:13px;font-weight:800;color:var(--gold);margin-bottom:6px;">مكونات الصنف من الخامات:</div>
+    <div id="recipeIngsList"></div>
+    <button type="button" class="btn-outline" onclick="addRecipeIngRow()">+ إضافة مكون</button>
+
+    <div class="summary-box">
+      <div>
+        <div class="kpi-label">إجمالي التكلفة</div>
+        <div class="kpi-val" id="prevTotalCost">0.00 ج.م</div>
+      </div>
+      <div>
+        <div class="kpi-label">صافي الربح</div>
+        <div class="kpi-val" id="prevNetProfit">0.00 ج.م</div>
+      </div>
+      <div>
+        <div class="kpi-label">هامش الربح</div>
+        <div class="kpi-val" id="prevMargin">0%</div>
+      </div>
+    </div>
+
+    <button class="btn-gold" onclick="saveRecipe()">💾 حفظ تكلفة الصنف</button>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الصنف</th>
+            <th>الوزن/الحجم</th>
+            <th>التكلفة</th>
+            <th>سعر البيع</th>
+            <th>صافي الربح</th>
+            <th>النسبة</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="recipesBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- تبويب المشتريات -->
+  <section class="panel" id="panel-purchases">
+    <div class="panel-title">تسجيل فواتير المشتريات وتحديث المخزون</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>الفرع</label>
+        <select id="purBranch">
+          <option value="فرع ميدان أبو حشيش">فرع ميدان أبو حشيش</option>
+          <option value="فرع البندر">فرع البندر</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>الخامة</label>
+        <select id="purMatSelect"></select>
+      </div>
+      <div class="field">
+        <label>الكمية المشتراة</label>
+        <input type="number" id="purQty" step="0.01" placeholder="0">
+      </div>
+      <div class="field">
+        <label>إجمالي الفاتورة (ج.م)</label>
+        <input type="number" id="purAmount" step="0.01" placeholder="0">
+      </div>
+    </div>
+    <button class="btn-gold" onclick="addPurchase()">+ تسجيل فاتورة الشراء</button>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>الفرع</th>
+            <th>الخامة</th>
+            <th>الكمية</th>
+            <th>المبلغ</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="purchasesBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- تبويب المصاريف التشغيلية -->
+  <section class="panel" id="panel-expenses">
+    <div class="panel-title">المصاريف التشغيلية اليومية والثابتة</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>الفرع</label>
+        <select id="expBranch">
+          <option value="فرع ميدان أبو حشيش">فرع ميدان أبو حشيش</option>
+          <option value="فرع البندر">فرع البندر</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>بند المصروف</label>
+        <input type="text" id="expTitle" placeholder="مثال: كهرباء، غاز، إيجار، مرتبات، دليفري">
+      </div>
+      <div class="field">
+        <label>المبلغ (ج.م)</label>
+        <input type="number" id="expAmount" step="0.01" placeholder="0">
+      </div>
+    </div>
+    <button class="btn-gold" onclick="addExpense()">+ إضافة المصروف</button>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>الفرع</th>
+            <th>البند</th>
+            <th>المبلغ</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="expensesBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="backup-bar">
+    <button class="btn-outline" onclick="exportData()">⬇️ تصدير نسخة احتياطية</button>
+    <button class="btn-outline" onclick="document.getElementById('importFile').click()">⬆️ استيراد نسخة احتياطية</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "alhabaieb_cost_system_v1";
+
+let state = {
+  materials: [
+    { id: 1, name: "لحمة ضاني بلدي", unit: "كيلو", price: 650, qty: 10, waste: 15 },
+    { id: 2, name: "لحمة بتلو / كفتة", unit: "كيلو", price: 520, qty: 12, waste: 10 },
+    { id: 3, name: "فراخ بلدي / شيش", unit: "كيلو", price: 165, qty: 20, waste: 18 },
+    { id: 4, name: "أرز بسمتي", unit: "كيلو", price: 75, qty: 25, waste: 0 }
+  ],
+  recipes: [],
+  purchases: [],
+  expenses: []
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...state, ...parsed };
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderAll();
+}
+
+function netUnitCost(m) {
+  const wasteFactor = Math.max(0.05, 1 - (Number(m.waste || 0) / 100));
+  return Number(m.price || 0) / wasteFactor;
+}
+
+function switchTab(tabName) {
+  ["materials", "recipes", "purchases", "expenses"].forEach(t => {
+    document.getElementById("tab-" + t).classList.toggle("active", t === tabName);
+    document.getElementById("panel-" + t).classList.toggle("active", t === tabName);
+  });
+}
+
+function addMaterial() {
+  const name = document.getElementById("matName").value.trim();
+  const unit = document.getElementById("matUnit").value;
+  const price = Number(document.getElementById("matPrice").value);
+  const qty = Number(document.getElementById("matQty").value);
+  const waste = Number(document.getElementById("matWaste").value) || 0;
+
+  if (!name || price <= 0) return alert("يرجى إدخال اسم الخامة وسعر الشراء");
+
+  state.materials.push({
+    id: Date.now(),
+    name,
+    unit,
+    price,
+    qty: Math.max(0, qty || 0),
+    waste: Math.min(90, Math.max(0, waste))
+  });
+
+  document.getElementById("matName").value = "";
+  document.getElementById("matPrice").value = "";
+  document.getElementById("matQty").value = "";
+  document.getElementById("matWaste").value = "0";
+  saveState();
+}
+
+function deleteMaterial(id) {
+  state.materials = state.materials.filter(m => m.id !== id);
+  saveState();
+}
+
+function addRecipeIngRow() {
+  const div = document.createElement("div");
+  div.className = "ing-row";
+  const opts = state.materials.map(m =>
+    `<option value="${m.id}">${m.name} (صافي ${netUnitCost(m).toFixed(2)} ج.م/${m.unit})</option>`
+  ).join("");
+  div.innerHTML = `
+    <select class="ing-mat" onchange="calcRecipePreview()">${opts || '<option value="">أضف خامة أولاً</option>'}</select>
+    <input type="number" class="ing-qty" step="0.01" value="0.25" placeholder="الكمية" oninput="calcRecipePreview()">
+    <button type="button" class="btn-red" onclick="this.parentElement.remove();calcRecipePreview()">✕</button>
+  `;
+  document.getElementById("recipeIngsList").appendChild(div);
+  calcRecipePreview();
+}
+
+function calcRecipePreview() {
+  const sell = Number(document.getElementById("recSellPrice").value) || 0;
+  const extra = Number(document.getElementById("recExtraCost").value) || 0;
+  const mats = document.querySelectorAll(".ing-mat");
+  const qtys = document.querySelectorAll(".ing-qty");
+
+  let ingCost = 0;
+  for (let i = 0; i < mats.length; i++) {
+    const m = state.materials.find(x => String(x.id) === String(mats[i].value));
+    const q = Number(qtys[i].value) || 0;
+    if (m) ingCost += netUnitCost(m) * q;
+  }
+
+  const totalCost = ingCost + extra;
+  const profit = sell - totalCost;
+  const margin = sell > 0 ? ((profit / sell) * 100) : 0;
+
+  document.getElementById("prevTotalCost").textContent = totalCost.toFixed(2) + " ج.م";
+  document.getElementById("prevNetProfit").textContent = profit.toFixed(2) + " ج.م";
+  document.getElementById("prevMargin").textContent = margin.toFixed(1) + "%";
+  return { totalCost, profit, margin, sell };
+}
+
+function saveRecipe() {
+  const name = document.getElementById("recName").value.trim();
+  const size = document.getElementById("recSize").value;
+  const calc = calcRecipePreview();
+
+  if (!name || calc.sell <= 0) return alert("يرجى إدخال اسم الصنف وسعر البيع");
+
+  state.recipes.push({
+    id: Date.now(),
+    name,
+    size,
+    cost: calc.totalCost,
+    sell: calc.sell,
+    profit: calc.profit,
+    margin: calc.margin
+  });
+
+  document.getElementById("recName").value = "";
+  document.getElementById("recSellPrice").value = "";
+  document.getElementById("recExtraCost").value = "0";
+  document.getElementById("recipeIngsList").innerHTML = "";
+  addRecipeIngRow();
+  saveState();
+}
+
+function deleteRecipe(id) {
+  state.recipes = state.recipes.filter(r => r.id !== id);
+  saveState();
+}
+
+function addPurchase() {
+  const branch = document.getElementById("purBranch").value;
+  const matId = document.getElementById("purMatSelect").value;
+  const qty = Number(document.getElementById("purQty").value) || 0;
+  const amount = Number(document.getElementById("purAmount").value) || 0;
+
+  if (!matId || amount <= 0) return alert("يرجى اختيار الخامة وإدخال قيمة الفاتورة");
+
+  const mat = state.materials.find(m => String(m.id) === String(matId));
+  if (mat && qty > 0) {
+    mat.qty = Number(mat.qty || 0) + qty;
+    mat.price = amount / qty;
+  }
+
+  state.purchases.unshift({
+    id: Date.now(),
+    date: new Date().toLocaleDateString("ar-EG"),
+    branch,
+    matName: mat ? mat.name : "خامة",
+    qty,
+    amount
+  });
+
+  document.getElementById("purQty").value = "";
+  document.getElementById("purAmount").value = "";
+  saveState();
+}
+
+function deletePurchase(id) {
+  state.purchases = state.purchases.filter(p => p.id !== id);
+  saveState();
+}
+
+function addExpense() {
+  const branch = document.getElementById("expBranch").value;
+  const title = document.getElementById("expTitle").value.trim();
+  const amount = Number(document.getElementById("expAmount").value) || 0;
+
+  if (!title || amount <= 0) return alert("يرجى إدخال بند المصروف والمبلغ");
+
+  state.expenses.unshift({
+    id: Date.now(),
+    date: new Date().toLocaleDateString("ar-EG"),
+    branch,
+    title,
+    amount
+  });
+
+  document.getElementById("expTitle").value = "";
+  document.getElementById("expAmount").value = "";
+  saveState();
+}
+
+function deleteExpense(id) {
+  state.expenses = state.expenses.filter(e => e.id !== id);
+  saveState();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "alhabaieb-costs-backup.json";
+  a.click();
+}
+
+function importData(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      state = { ...state, ...imported };
+      saveState();
+      alert("تم استيراد النسخة الاحتياطية بنجاح");
+    } catch (err) {
+      alert("ملف النسخة الاحتياطية غير صالح");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function renderAll() {
+  // الخامات
+  document.getElementById("materialsBody").innerHTML = state.materials.map(m => {
+    const net = netUnitCost(m);
+    const val = net * Number(m.qty || 0);
+    return `
+      <tr>
+        <td><b>${m.name}</b></td>
+        <td>${Number(m.price).toFixed(2)} ج.م / ${m.unit}</td>
+        <td>${Number(m.waste || 0)}%</td>
+        <td class="pill-warn">${net.toFixed(2)} ج.م</td>
+        <td>${Number(m.qty || 0)} ${m.unit}</td>
+        <td>${val.toFixed(2)} ج.م</td>
+        <td><button class="btn-red" onclick="deleteMaterial(${m.id})">حذف</button></td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا توجد خامات مسجلة</td></tr>`;
+
+  // قائمة الخامات في المشتريات
+  document.getElementById("purMatSelect").innerHTML = state.materials.map(m =>
+    `<option value="${m.id}">${m.name} (${m.unit})</option>`
+  ).join("");
+
+  // الأصناف والتكلفة
+  document.getElementById("recipesBody").innerHTML = state.recipes.map(r => {
+    const cls = r.margin >= 35 ? "pill-good" : (r.margin >= 15 ? "pill-warn" : "pill-bad");
+    return `
+      <tr>
+        <td><b>${r.name}</b></td>
+        <td>${r.size}</td>
+        <td>${Number(r.cost).toFixed(2)} ج.م</td>
+        <td>${Number(r.sell).toFixed(2)} ج.م</td>
+        <td class="${cls}">${Number(r.profit).toFixed(2)} ج.م</td>
+        <td class="${cls}">${Number(r.margin).toFixed(1)}%</td>
+        <td><button class="btn-red" onclick="deleteRecipe(${r.id})">حذف</button></td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لم يتم حفظ أصناف بعد</td></tr>`;
+
+  // المشتريات
+  document.getElementById("purchasesBody").innerHTML = state.purchases.map(p => `
+    <tr>
+      <td>${p.date}</td>
+      <td>${p.branch}</td>
+      <td>${p.matName}</td>
+      <td>${p.qty || "-"}</td>
+      <td>${Number(p.amount).toFixed(2)} ج.م</td>
+      <td><button class="btn-red" onclick="deletePurchase(${p.id})">حذف</button></td>
+    </tr>
+  `).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد مشتريات مسجلة</td></tr>`;
+
+  // المصاريف
+  document.getElementById("expensesBody").innerHTML = state.expenses.map(e => `
+    <tr>
+      <td>${e.date}</td>
+      <td>${e.branch}</td>
+      <td>${e.title}</td>
+      <td>${Number(e.amount).toFixed(2)} ج.م</td>
+      <td><button class="btn-red" onclick="deleteExpense(${e.id})">حذف</button></td>
+    </tr>
+  `).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);">لا توجد مصاريف مسجلة</td></tr>`;
+
+  // المؤشرات العلوية
+  const stockTotal = state.materials.reduce((sum, m) => sum + netUnitCost(m) * Number(m.qty || 0), 0);
+  const purTotal = state.purchases.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const expTotal = state.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+  const avgMargin = state.recipes.length
+    ? state.recipes.reduce((sum, r) => sum + Number(r.margin || 0), 0) / state.recipes.length
+    : 0;
+
+  document.getElementById("kpiStock").textContent = stockTotal.toFixed(0) + " ج.م";
+  document.getElementById("kpiPurchases").textContent = purTotal.toFixed(0) + " ج.م";
+  document.getElementById("kpiExpenses").textContent = expTotal.toFixed(0) + " ج.م";
+  document.getElementById("kpiMargin").textContent = avgMargin.toFixed(1) + "%";
+}
+
+loadState();
+addRecipeIngRow();
+renderAll();
+</script>
+</body>
+</html>
